@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Photo Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --dark: #1a1610;
+      --accent: #c8a96e;
+      --muted: #7a6e5f;
+      --border: #ddd5c4;
+    }
+
+    body {
+      background-color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--dark);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--dark);
+    }
+
+    /* h2 directly follows h1 — no heading levels skipped */
+    header h2 {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Preview Area ── */
+    #image {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto 2.5rem;
+      height: 380px;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: #e8e0d0;
+      background-image: url('');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-image 0.35s ease, box-shadow 0.35s ease;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    #image::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,22,16,0.55) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 1;
+    }
+
+    #image.active::before { opacity: 1; }
+
+    #caption {
+      position: relative;
+      z-index: 2;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-style: italic;
+      color: var(--dark);
+      text-align: center;
+      padding: 1.2rem 2rem;
+      background: rgba(245,240,232,0.88);
+      border-radius: 2px;
+      transition: all 0.3s ease;
+      max-width: 80%;
+    }
+
+    #image.active #caption {
+      color: #fff;
+      background: transparent;
+      font-size: 1.6rem;
+    }
+
+    /* ── Thumbnail Grid ── */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* figure is the focusable/hoverable unit */
+    .thumb-grid figure {
+      margin: 0;
+      padding: 0;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    /* Visible keyboard focus ring for accessibility */
+    .thumb-grid figure:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .thumb-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 3px;
+      cursor: pointer;
+      display: block;
+      filter: saturate(0.85) brightness(0.97);
+      transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+      border: 2px solid transparent;
+      pointer-events: none; /* events handled by figure */
+    }
+
+    .thumb-grid figure:hover img,
+    .thumb-grid figure:focus img {
+      transform: scale(1.04);
+      filter: saturate(1.1) brightness(1.02);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+      border-color: var(--accent);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+
+<!-- onload fires addTabIndex() once the page finishes loading -->
+<body onload="addTabIndex()">
+
+  <header>
+    <h1>The Gallery</h1>
+    <h2>Hover or use Tab to navigate and preview each photograph</h2>
+  </header>
+
+  <!-- Preview display area -->
+  <div id="image">
+    <div id="caption">Hover over an image below to display here.</div>
+  </div>
+
+  <!-- Thumbnail strip -->
+  <div class="thumb-grid">
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80"
+        alt="Snow-capped mountain peaks under a clear blue sky"
+      />
+    </figure>
+
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400&q=80"
+        alt="Lush green valley stretching toward distant hills"
+      />
+    </figure>
+
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=400&q=80"
+        alt="Ocean waves crashing against a rocky shoreline"
+      />
+    </figure>
+
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1470770903676-69b98201ea1c?w=400&q=80"
+        alt="Calm lake reflecting pine trees at dawn"
+      />
+    </figure>
+
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=80"
+        alt="Sunlit forest path winding through tall trees"
+      />
+    </figure>
+
+    <figure
+      onmouseover="upDate(this)"
+      onmouseout="undo()"
+      onfocus="upDate(this)"
+      onblur="undo()"
+    >
+      <img
+        src="https://images.unsplash.com/photo-1498144668414-48bf526766cf?q=80&w=1192&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        alt="Golden desert dunes stretching across a vast sandy landscape"
+      />
+    </figure>
+  </div>
+
+  <footer>&copy; 2026 The Gallery &mdash; JavaScript DOM Practice</footer>
+
+  <script>
+    // ── addTabIndex: triggered by onload on <body> ────────────────────────────
+    // Loops through all <figure> elements and adds tabindex="0" so that
+    // keyboard users can Tab to each one and trigger onfocus / onblur.
+    function addTabIndex() {
+      console.log("Page loaded — running addTabIndex()");
+
+      var figures = document.querySelectorAll(".thumb-grid figure");
+
+      for (var i = 0; i < figures.length; i++) {
+        figures[i].setAttribute("tabindex", "0");
+        console.log("tabindex='0' added to figure " + (i + 1));
+      }
+    }
+
+    // ── upDate: called on onmouseover AND onfocus ─────────────────────────────
+    function upDate(figure) {
+      console.log("Mouse over image!");
+
+      // Get the <img> nested inside this <figure>
+      var previewPic = figure.querySelector("img");
+
+      console.log("Alt text:", previewPic.alt);
+      console.log("Image source:", previewPic.src);
+
+      // Update the caption text to the image's alt attribute
+      document.getElementById("caption").textContent = previewPic.alt;
+
+      // Update the background image of the preview div
+      document.getElementById("image").style.backgroundImage =
+        "url('" + previewPic.src + "')";
+
+      // Add active class for overlay styling
+      document.getElementById("image").classList.add("active");
+    }
+
+    // ── undo: called on onmouseout AND onblur ─────────────────────────────────
+    function undo() {
+      // Reset the background image to empty
+      document.getElementById("image").style.backgroundImage = "url('')";
+
+      // Reset the caption text to the original placeholder
+      document.getElementById("caption").textContent =
+        "Hover over an image below to display here.";
+
+      // Remove active class
+      document.getElementById("image").classList.remove("active");
+    }
+  </script>
+
+</body>
+</html>
